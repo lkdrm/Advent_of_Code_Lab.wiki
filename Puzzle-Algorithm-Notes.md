@@ -37,7 +37,7 @@ For each puzzle, answer these questions before coding:
 
 The best algorithm is usually easier to find after the state and required operations are explicit.
 
-# Day 01 вЂ” Not Quite Lisp
+# Day 01 - Not Quite Lisp
 
 Official puzzle: [Advent of Code 2015 Day 01](https://adventofcode.com/2015/day/1)
 
@@ -203,7 +203,7 @@ This:
 - Distinguish zero-based indexes from one-based positions.
 - Do not choose a data structure merely because the input resembles another familiar problem.
 
-# Day 02 вЂ” I Was Told There Would Be No Math
+# Day 02 - I Was Told There Would Be No Math
 
 Official puzzle: [Advent of Code 2015 Day 02](https://adventofcode.com/2015/day/2)
 
@@ -648,7 +648,7 @@ This regression is now fixed, and the test directly exercises `Day03`.
 - Extract pure state-transition helpers.
 - Define how unexpected symbols should behave.
 
-# Day 04 вЂ” The Ideal Stocking Stuffer
+# Day 04 - The Ideal Stocking Stuffer
 
 Official puzzle: [Advent of Code 2015 Day 04](https://adventofcode.com/2015/day/4)
 
