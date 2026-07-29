@@ -15,8 +15,8 @@ logging, documentation, and continuous integration.
 | Area | Status |
 | --- | --- |
 | Platform | .NET 10 |
-| Advent of Code 2015 | 3 / 25 days completed |
-| Completed puzzles | Day 01, Day 02, Day 03 |
+| Advent of Code 2015 | 4 / 25 days completed |
+| Completed puzzles | Day 01, Day 02, Day 03, Day 04 |
 | Automated tests | 105 |
 | Interactive CLI | Ready |
 | Structured logging | Ready |
