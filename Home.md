@@ -22,7 +22,8 @@ logging, documentation, and continuous integration.
 | Structured logging | Ready |
 | Automatic puzzle discovery | Ready |
 | GitHub Actions CI | Ready |
-| Current focus | Markdown result exporter |
+| Markdown result export | Ready |
+| Current focus | Advent of Code 2015 |
 
 ## Wiki contents
 
