@@ -8,10 +8,10 @@ file-system behavior, and dependency-injection conventions.
 ## Current baseline
 
 | Metric | Value |
-| --- | ---: |
+| --- | --- |
 | Test framework | xUnit |
 | Test projects | 4 |
-| Automated tests | 105 |
+| Automated tests | 122 |
 | Failed tests | 0 |
 | CI requirement | All tests must pass |
 
