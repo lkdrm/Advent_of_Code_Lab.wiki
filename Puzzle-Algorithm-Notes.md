@@ -11,11 +11,14 @@ It focuses on state, data structures, invariants, complexity, trade-offs, and re
 | 01 | Not Quite Lisp | Sequential state update and early exit | Integer counter | O(n) | O(1) |
 | 02 | I Was Told There Would Be No Math | Parse, transform, and aggregate | Immutable dimension value | O(n) | O(n) with current line splitting |
 | 03 | Perfectly Spherical Houses in a Vacuum | Grid traversal and uniqueness tracking | `HashSet<(int X, int Y)>` | Average O(n) | O(u) |
+| 04 | The Ideal Stocking Stuffer | Increasing brute-force search with MD5 prefix validation | Reusable byte buffers and `Span<byte>` | O(km) | O(m) |
 
 Where:
 
 - `n` is the number of input items processed;
-- `u` is the number of unique visited positions.
+- `u` is the number of unique visited positions;
+- `k` is the lowest candidate satisfying the required hash prefix;
+- `m` is the byte length of the secret key plus candidate number.
 
 ## General problem-solving workflow
 
@@ -34,7 +37,7 @@ For each puzzle, answer these questions before coding:
 
 The best algorithm is usually easier to find after the state and required operations are explicit.
 
-# Day 01 — Not Quite Lisp
+# Day 01 вЂ” Not Quite Lisp
 
 Official puzzle: [Advent of Code 2015 Day 01](https://adventofcode.com/2015/day/1)
 
@@ -173,11 +176,9 @@ This puzzle does not ask whether parentheses are structurally balanced. Each sym
 
 Using a stack would preserve information that the answer never needs.
 
-## Current polish observation
+## Input normalization
 
-Part Two currently calls `input.Trim()` inside the loop while using `input.Length` as the loop boundary.
-
-Recommended shape:
+Part Two normalizes the input once before the indexed loop:
 
 ```csharp
 var instructions = input.Trim();
@@ -194,8 +195,6 @@ This:
 - ensures the indexed string and loop length refer to the same value;
 - prevents a possible range error when surrounding whitespace exists.
 
-This is a code-polish item, not a change to the algorithm itself.
-
 ## Day 01 reusable lessons
 
 - Reduce story instructions to numeric state changes.
@@ -204,7 +203,7 @@ This is a code-polish item, not a change to the algorithm itself.
 - Distinguish zero-based indexes from one-based positions.
 - Do not choose a data structure merely because the input resembles another familiar problem.
 
-# Day 02 — I Was Told There Would Be No Math
+# Day 02 вЂ” I Was Told There Would Be No Math
 
 Official puzzle: [Advent of Code 2015 Day 02](https://adventofcode.com/2015/day/2)
 
@@ -324,7 +323,7 @@ Choose the smallest.
 The bow length equals the volume:
 
 ```text
-L × W × H
+L Г— W Г— H
 ```
 
 Total ribbon for one present:
@@ -409,7 +408,7 @@ The chosen policy should be documented and tested consistently rather than added
 - Document whether input is trusted or validated defensively.
 - Prefer clarity before micro-optimizing small AoC inputs.
 
-# Day 03 — Perfectly Spherical Houses in a Vacuum
+# Day 03 вЂ” Perfectly Spherical Houses in a Vacuum
 
 Official puzzle: [Advent of Code 2015 Day 03](https://adventofcode.com/2015/day/3)
 
@@ -619,13 +618,13 @@ The correct choice depends on whether the method is designed only for trusted Ao
 
 Whichever policy is chosen should be documented and tested.
 
-## Current test-polish observation
+## Regression lesson
 
-The current Day 03 null test for Part Two constructs `Day02` instead of testing the `Day03` instance.
+An earlier version of the Part Two null test accidentally constructed `Day02`
+instead of testing the `Day03` instance. The test remained green because both
+classes rejected null, but it did not verify the intended implementation.
 
-The test remains green because both classes reject null, but it does not verify the intended implementation.
-
-The correction is to call:
+The corrected test calls:
 
 ```csharp
 _puzzle.SolvePartTwo(null!)
@@ -637,6 +636,8 @@ This illustrates an important principle:
 A green test proves only the code path that the test actually executed.
 ```
 
+This regression is now fixed, and the test directly exercises `Day03`.
+
 ## Day 03 reusable lessons
 
 - Model grid locations as coordinate values.
@@ -646,6 +647,364 @@ A green test proves only the code path that the test actually executed.
 - Use index parity for simple alternating turns.
 - Extract pure state-transition helpers.
 - Define how unexpected symbols should behave.
+
+# Day 04 вЂ” The Ideal Stocking Stuffer
+
+Official puzzle: [Advent of Code 2015 Day 04](https://adventofcode.com/2015/day/4)
+
+## Problem model
+
+The input is a secret key. A positive decimal number is appended to that key,
+and the combined value is hashed with MD5.
+
+The computational problem is:
+
+```text
+find the lowest positive candidate
+whose MD5 hash has the required hexadecimal prefix
+```
+
+Example candidate:
+
+```text
+abcdef609043
+```
+
+The story can therefore be reduced to an increasing search:
+
+```text
+candidate = 1
+
+while candidate does not match:
+    candidate++
+
+return candidate
+```
+
+## Part One and Part Two
+
+The parts share the complete search algorithm.
+
+| Part | Required hexadecimal prefix | Demo answer for `abcdef` |
+| --- | --- | ---: |
+| Part One | Five zeroes | `609043` |
+| Part Two | Six zeroes | `6742839` |
+
+Only the required prefix length changes:
+
+```csharp
+Solve(input, requiredLeadingHexZeroes: 5);
+Solve(input, requiredLeadingHexZeroes: 6);
+```
+
+## Why brute force is appropriate
+
+MD5 is designed so that nearby inputs do not produce predictably related
+outputs.
+
+The hashes of:
+
+```text
+abcdef1
+abcdef2
+abcdef3
+```
+
+cannot be used to calculate the next matching candidate directly.
+
+The solver must test candidates in order. This is CPU-bound work because the
+dominant operation is repeated hashing rather than file or network I/O.
+
+## Search order and early return
+
+Candidates are checked in strictly increasing order:
+
+```text
+1, 2, 3, 4, ...
+```
+
+The method returns immediately after the first matching hash.
+
+This gives the central correctness guarantee:
+
+```text
+Every smaller positive candidate was checked and rejected before the
+returned candidate was accepted.
+```
+
+Therefore, the returned candidate is the lowest valid number.
+
+## Binary and hexadecimal representation
+
+MD5 produces 128 bits:
+
+```text
+128 bits = 16 bytes
+```
+
+One byte contains two hexadecimal characters:
+
+```text
+8 bits = 2 Г— 4-bit hexadecimal digits
+```
+
+Five leading hexadecimal zeroes require:
+
+```text
+hash byte 0 = 00000000
+hash byte 1 = 00000000
+upper half of byte 2 = 0000
+```
+
+The byte-level test is:
+
+```csharp
+hash[0] == 0
+hash[1] == 0
+(hash[2] & 0xF0) == 0
+```
+
+The mask:
+
+```text
+0xF0 = 11110000
+```
+
+keeps only the upper four bits of the third byte.
+
+Six leading hexadecimal zeroes require three complete zero bytes:
+
+```csharp
+hash[0] == 0
+hash[1] == 0
+hash[2] == 0
+```
+
+## Generalized prefix validation
+
+The implementation supports odd and even prefix lengths:
+
+```csharp
+var completeZeroBytes = requiredLeadingHexZeroes / 2;
+var requiresHalfByte = requiredLeadingHexZeroes % 2 != 0;
+```
+
+For five zeroes:
+
+```text
+5 / 2 = 2 complete zero bytes
+5 % 2 = 1 additional half byte
+```
+
+For six zeroes:
+
+```text
+6 / 2 = 3 complete zero bytes
+6 % 2 = 0 additional half bytes
+```
+
+This keeps Part One and Part Two on the same verified code path.
+
+## Allocation-aware candidate construction
+
+A straightforward implementation might create several objects per candidate:
+
+```csharp
+var candidate = $"{secretKey}{number}";
+var bytes = Encoding.ASCII.GetBytes(candidate);
+var hash = MD5.HashData(bytes);
+var hexadecimalHash = Convert.ToHexString(hash);
+```
+
+With millions of candidates, this would create millions of temporary strings
+and arrays.
+
+The current implementation instead creates one reusable candidate buffer:
+
+```csharp
+var candidateBytes =
+    new byte[secretKeyBytes.Length + 10];
+```
+
+The secret key is copied into the beginning once:
+
+```text
+[a][b][c][d][e][f][ ][ ][ ][ ][ ][ ][ ][ ][ ][ ]
+```
+
+Only the decimal candidate area changes:
+
+```text
+[a][b][c][d][e][f][1]
+[a][b][c][d][e][f][2]
+[a][b][c][d][e][f][3]
+```
+
+Ten extra bytes are sufficient for the decimal representation of any positive
+`Int32`.
+
+## Direct number formatting
+
+`Utf8Formatter.TryFormat` writes the candidate number directly into the
+available byte region:
+
+```csharp
+Utf8Formatter.TryFormat(
+    number,
+    numberDestination,
+    out var numberByteCount);
+```
+
+This avoids:
+
+- `number.ToString()`;
+- a temporary number string;
+- encoding that string into another byte array.
+
+Decimal digits have the same byte values in ASCII and UTF-8, so the formatted
+bytes can be hashed directly.
+
+## Span views
+
+`Span<T>` provides a safe view over contiguous memory without copying it.
+
+The number destination begins immediately after the secret key:
+
+```csharp
+var numberDestination = candidateBytes.AsSpan(
+    secretKeyBytes.Length);
+```
+
+The source passed to MD5 contains only the meaningful bytes:
+
+```csharp
+candidateBytes.AsSpan(0, candidateLength)
+```
+
+Unused bytes at the end of the reusable array are excluded from the hash.
+
+## Stack-allocated hash buffer
+
+The MD5 output size is fixed, small, and known:
+
+```csharp
+Span<byte> hash = stackalloc byte[16];
+```
+
+The same sixteen bytes are overwritten on every iteration.
+
+This avoids allocating a new hash array for every candidate and keeps the
+short-lived fixed-size buffer outside garbage-collected heap memory.
+
+The variable-size candidate buffer remains a managed array because its size
+depends on input length. Keeping user-controlled large values away from
+`stackalloc` avoids unnecessary stack-overflow risk.
+
+## Why the algorithm remains synchronous
+
+Hashing is CPU-bound work. Marking the loop `async` would not reduce the number
+of required hashes or make one hash cheaper.
+
+The puzzle contract remains synchronous because:
+
+- there is no asynchronous I/O inside the solver;
+- the answer depends on sequential lowest-candidate ordering;
+- the hot loop benefits more from allocation reduction than async overhead.
+
+The application layer can still coordinate asynchronous input loading and
+result writing around the synchronous puzzle algorithm.
+
+## Correctness
+
+The algorithm is correct because:
+
+1. candidate `1` is the first value checked;
+2. every next candidate is exactly one greater than the previous candidate;
+3. each candidate is encoded as the exact `secretKey + decimal number` value;
+4. the byte-level test is equivalent to the required hexadecimal prefix;
+5. the method returns only after finding a match;
+6. all smaller candidates have already been rejected.
+
+## Complexity
+
+Let:
+
+- `k` be the lowest matching candidate;
+- `m` be the byte length of the secret key plus candidate.
+
+Time:
+
+```text
+O(km)
+```
+
+For the short bounded candidate strings used here, this is commonly described
+as approximately:
+
+```text
+O(k)
+```
+
+Extra space:
+
+```text
+O(m)
+```
+
+The candidate and hash buffers are reused, so space does not grow with the
+number of attempts.
+
+## Match probability
+
+Each hexadecimal digit has sixteen possible values.
+
+Five leading zeroes have approximate probability:
+
+```text
+1 / 16^5 = 1 / 1,048,576
+```
+
+Six leading zeroes have approximate probability:
+
+```text
+1 / 16^6 = 1 / 16,777,216
+```
+
+One additional required zero makes a random match approximately sixteen times
+less likely. A particular input is not guaranteed to take exactly sixteen
+times longer because hash results are unpredictable.
+
+## Validation and tests
+
+The public methods reject:
+
+- `null`;
+- empty input;
+- whitespace-only input.
+
+Trailing file whitespace is removed before hashing.
+
+The automated tests cover:
+
+- the two official Part One examples;
+- a known Part Two result;
+- null handling for both Parts;
+- empty and whitespace-only handling for both Parts.
+
+The complete test suite currently contains 122 passing tests.
+
+## Day 04 reusable lessons
+
+- Use increasing search and early return when the lowest match is required.
+- Check binary data directly when text conversion is unnecessary.
+- Use bit masks to validate partial bytes.
+- Reuse buffers inside high-iteration loops.
+- Use `Span<T>` for non-owning memory views.
+- Reserve `stackalloc` for small bounded values.
+- Keep CPU-bound algorithms synchronous unless concurrency is deliberately
+  introduced.
+- Optimize the hot loop before considering parallel execution.
+- Share the search helper when puzzle parts differ only by a parameter.
 
 # Cross-puzzle patterns
 
@@ -712,6 +1071,32 @@ If the question contains phrases such as:
 
 consider `HashSet<T>`.
 
+## Pattern 6: Increasing brute-force search
+
+Used by Day 04.
+
+```text
+candidate = first allowed value
+
+loop:
+    evaluate candidate
+
+    if candidate matches:
+        return candidate
+
+    candidate++
+```
+
+This pattern is appropriate when:
+
+- candidates have a strict ordering;
+- the lowest match is required;
+- no direct formula identifies the answer;
+- evaluating one candidate is deterministic.
+
+The first returned match is minimal because all smaller candidates were
+evaluated first.
+
 # Data-structure selection guide
 
 | Required operation | Likely structure |
@@ -728,6 +1113,7 @@ consider `HashSet<T>`.
 | Sparse or unbounded grid | Dictionary or set of coordinates |
 | Small local composite value | Tuple or small record struct |
 | Validated domain concept | Named class, record, or record struct |
+| Repeated transformation in a hot loop | Reusable buffer plus spans |
 
 Choose based on operations, not only on the visual form of the input.
 
@@ -842,43 +1228,15 @@ When a bug is found, add the smallest test that would have failed before the fix
 - Hiding invalid input behavior behind a fallback without documenting it.
 - Testing a copied implementation or the wrong Day class.
 - Reporting complexity without considering parsing allocations.
-
-# Planned Day 04 algorithm direction
-
-Day 04 introduces a different pattern: brute-force search with cryptographic hashing.
-
-Expected high-level structure:
-
-```text
-candidate = first positive integer
-
-loop:
-    hash secret key plus candidate
-
-    if hash has required prefix:
-        return candidate
-
-    candidate++
-```
-
-Key learning topics will include:
-
-- MD5 hashing APIs;
-- byte representation versus hexadecimal strings;
-- checking leading zero nibbles efficiently;
-- extracting one shared search helper for both Parts;
-- CPU-bound performance;
-- choosing test cases that keep CI fast;
-- documenting brute-force complexity honestly.
-
-The implementation should be documented only after its exact algorithm and tests are complete.
+- Converting binary hashes to strings inside a high-iteration loop.
+- Allocating new candidate and hash buffers for every brute-force attempt.
 
 # Template for future puzzle notes
 
 Copy this structure when another Day is completed:
 
 ```markdown
-# Day XX — Puzzle Title
+# Day XX вЂ” Puzzle Title
 
 ## Problem model
 
@@ -923,8 +1281,8 @@ Summarize patterns useful beyond this puzzle.
 
 # Related pages
 
-- [[Adding a New Puzzle]] — complete implementation and integration workflow.
-- [[C# Deep Dives]] — language concepts used by the algorithms.
-- [[Testing Strategy]] — test design and project conventions.
-- [[Design Decisions]] — architectural decisions surrounding puzzle execution.
-- [2015 puzzle guides](https://github.com/lkdrm/Advent_of_Code_Lab/tree/main/docs/2015) — full per-Day documentation.
+- [[Adding a New Puzzle]] вЂ” complete implementation and integration workflow.
+- [[C# Deep Dives]] вЂ” language concepts used by the algorithms.
+- [[Testing Strategy]] вЂ” test design and project conventions.
+- [[Design Decisions]] вЂ” architectural decisions surrounding puzzle execution.
+- [2015 puzzle guides](https://github.com/lkdrm/Advent_of_Code_Lab/tree/main/docs/2015) вЂ” full per-Day documentation.
