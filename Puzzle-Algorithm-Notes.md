@@ -408,7 +408,7 @@ The chosen policy should be documented and tested consistently rather than added
 - Document whether input is trusted or validated defensively.
 - Prefer clarity before micro-optimizing small AoC inputs.
 
-# Day 03 вЂ” Perfectly Spherical Houses in a Vacuum
+# Day 03 - Perfectly Spherical Houses in a Vacuum
 
 Official puzzle: [Advent of Code 2015 Day 03](https://adventofcode.com/2015/day/3)
 
