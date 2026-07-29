@@ -25,7 +25,7 @@ A green test suite is required before merging into `main`.
 | --- | --- |
 | `Aoc.Abstractions.Tests` | Shared identifiers, metadata, enums, and contract invariants |
 | `Aoc.Application.Tests` | Execution orchestration, result models, validation, cancellation, and behavior |
-| `Aoc.Infrastructure.Tests` | File-system input loading and root-path resolution |
+| `Aoc.Infrastructure.Tests` | File input loading, root-path resolution, and Markdown result persistence |
 | `Aoc.Year2015.Tests` | Puzzle algorithms and automatic DI registration conventions |
 
 Tests follow the same boundaries as production projects.
