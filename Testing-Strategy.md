@@ -11,7 +11,7 @@ file-system behavior, and dependency-injection conventions.
 | --- | --- |
 | Test framework | xUnit |
 | Test projects | 4 |
-| Automated tests | 122 |
+| Automated tests | 132 |
 | Failed tests | 0 |
 | CI requirement | All tests must pass |
 
