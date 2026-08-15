@@ -15,15 +15,15 @@ logging, documentation, and continuous integration.
 | Area | Status |
 | --- | --- |
 | Platform | .NET 10 |
-| Advent of Code 2015 | 4 / 25 days completed |
-| Completed puzzles | Day 01, Day 02, Day 03, Day 04 |
-| Automated tests | 122 |
+| Advent of Code 2015 | 5 / 25 days completed |
+| Completed puzzles | Day 01, Day 02, Day 03, Day 04, Day 05 |
+| Automated tests | 132 |
 | Interactive CLI | Ready |
 | Structured logging | Ready |
 | Automatic puzzle discovery | Ready |
 | GitHub Actions CI | Ready |
 | Markdown result export | Ready |
-| Current focus | Advent of Code 2015 |
+| Current focus | Advent of Code 2015 — Day 06 |
 
 ## Wiki contents
 
