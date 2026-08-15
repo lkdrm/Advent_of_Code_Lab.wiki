@@ -37,7 +37,7 @@ For each puzzle, answer these questions before coding:
 
 The best algorithm is usually easier to find after the state and required operations are explicit.
 
-# Day 01 - Not Quite Lisp
+# Day 01 — Not Quite Lisp
 
 Official puzzle: [Advent of Code 2015 Day 01](https://adventofcode.com/2015/day/1)
 
@@ -203,7 +203,7 @@ This:
 - Distinguish zero-based indexes from one-based positions.
 - Do not choose a data structure merely because the input resembles another familiar problem.
 
-# Day 02 - I Was Told There Would Be No Math
+# Day 02 — I Was Told There Would Be No Math
 
 Official puzzle: [Advent of Code 2015 Day 02](https://adventofcode.com/2015/day/2)
 
@@ -323,7 +323,7 @@ Choose the smallest.
 The bow length equals the volume:
 
 ```text
-L Г— W Г— H
+L × W × H
 ```
 
 Total ribbon for one present:
@@ -408,7 +408,7 @@ The chosen policy should be documented and tested consistently rather than added
 - Document whether input is trusted or validated defensively.
 - Prefer clarity before micro-optimizing small AoC inputs.
 
-# Day 03 - Perfectly Spherical Houses in a Vacuum
+# Day 03 — Perfectly Spherical Houses in a Vacuum
 
 Official puzzle: [Advent of Code 2015 Day 03](https://adventofcode.com/2015/day/3)
 
@@ -648,7 +648,7 @@ This regression is now fixed, and the test directly exercises `Day03`.
 - Extract pure state-transition helpers.
 - Define how unexpected symbols should behave.
 
-# Day 04 - The Ideal Stocking Stuffer
+# Day 04 — The Ideal Stocking Stuffer
 
 Official puzzle: [Advent of Code 2015 Day 04](https://adventofcode.com/2015/day/4)
 
@@ -745,7 +745,7 @@ MD5 produces 128 bits:
 One byte contains two hexadecimal characters:
 
 ```text
-8 bits = 2 Г— 4-bit hexadecimal digits
+8 bits = 2 × 4-bit hexadecimal digits
 ```
 
 Five leading hexadecimal zeroes require:
@@ -1236,7 +1236,7 @@ When a bug is found, add the smallest test that would have failed before the fix
 Copy this structure when another Day is completed:
 
 ```markdown
-# Day XX вЂ” Puzzle Title
+# Day XX — Puzzle Title
 
 ## Problem model
 
@@ -1281,8 +1281,8 @@ Summarize patterns useful beyond this puzzle.
 
 # Related pages
 
-- [[Adding a New Puzzle]] вЂ” complete implementation and integration workflow.
-- [[C# Deep Dives]] вЂ” language concepts used by the algorithms.
-- [[Testing Strategy]] вЂ” test design and project conventions.
-- [[Design Decisions]] вЂ” architectural decisions surrounding puzzle execution.
-- [2015 puzzle guides](https://github.com/lkdrm/Advent_of_Code_Lab/tree/main/docs/2015) вЂ” full per-Day documentation.
+- [[Adding a New Puzzle]] — complete implementation and integration workflow.
+- [[C# Deep Dives]] — language concepts used by the algorithms.
+- [[Testing Strategy]] — test design and project conventions.
+- [[Design Decisions]] — architectural decisions surrounding puzzle execution.
+- [2015 puzzle guides](https://github.com/lkdrm/Advent_of_Code_Lab/tree/main/docs/2015) — full per-Day documentation.
